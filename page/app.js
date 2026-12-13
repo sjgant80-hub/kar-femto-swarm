@@ -73,6 +73,15 @@ async function copyJournal() {
   try { await navigator.clipboard.writeText(text); $('status').textContent = `Copied ${S.journal.length} records, one per line.`; }
   catch { $('paste').value = text; $('status').textContent = 'This browser would not let the page copy, so the journal is in the paste box below: select it and copy by hand.'; }
 }
+async function openFile() {
+  const f = $('file').files && $('file').files[0];
+  if (!f) return;
+  if (f.size > 4000000) { $('status').textContent = 'That file is too large to be a journal.'; return; }
+  const r = KERNEL.fromJsonl(await f.text());
+  if (!r.ok) { $('status').textContent = `Not read: ${r.why}${r.at ? ` (record ${r.at})` : ''}.`; return; }
+  S.journal = r.journal; show();
+  $('status').textContent = `Opened ${f.name} (read here, sent nowhere). ` + $('status').textContent;
+}
 function loadPasted() {
   const r = KERNEL.fromJsonl($('paste').value);
   if (!r.ok) { $('status').textContent = `Not read: ${r.why}${r.at ? ` (record ${r.at})` : ''}.`; return; }
@@ -104,7 +113,11 @@ const ready = (async () => {
   $('copy').addEventListener('click', copyJournal);
   $('clear').addEventListener('click', clearAll);
   $('load').addEventListener('click', loadPasted);
-  loadExample(); trace();
+  $('openFile').addEventListener('click', () => $('file').click());
+  $('file').addEventListener('change', openFile);
+  const live = typeof window !== 'undefined' && typeof window.LIVE_JOURNAL === 'string' ? KERNEL.fromJsonl(window.LIVE_JOURNAL) : null;   // a page made on the machine that holds the journal carries it; the public page never does
+  if (live && live.ok) { S.journal = live.journal; show(); $('status').textContent = 'Your own journal, loaded with this page. ' + $('status').textContent; } else loadExample();
+  trace();
   S.crystal = CRYSTAL.mount($('crystal'), { energy: 0.9 });
   if (S.crystal) { render(); S.crystal.onHover((i) => { const v = S.verdicts[i]; if (v) $('facet').innerHTML = `<b>${v.id} ${esc(v.name)}</b> · ${v.pass === true ? 'pass' : v.pass === false ? 'FAIL, kept' : 'sealing now'} · ${esc(v.result)}`; }); HOUSE.bindScroll(S.crystal, 0.9); }
   HOUSE.reveal(document); HOUSE.light(document);

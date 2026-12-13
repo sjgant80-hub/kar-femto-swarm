@@ -36,6 +36,10 @@ console.log(crossDay(journal));   // ideas answered on two or more different day
 
 A swarm member is a label and nothing else; the kernel never needs to know what wrote a take.
 
+## Running on real data
+
+Kar's three night organs (the builder, the curiosity reader and the dream loop) append one take per idea per night to a private journal on his machine, through this same kernel. That journal is not published. The page opens it two ways: **Open a journal file** (read in the tab, sent nowhere), or a local copy of the page made with the journal inside. A first backfill of his real records (13 December 2026) wrote 50 takes over 29 nights and found four ideas answered on two nights (the dream proposed, the builder tried), all with a "diverged" verdict, because a proposal and a build outcome are different kinds of take.
+
 ## What it does not do
 
 "The same idea" means the same words, ignoring case, order, punctuation and small filler words. "Agree" means the takes share words, which is not the same as meaning. The checksum chain catches edits and accidents, not a forger who recomputes it. One writer at a time. The sealed run is synthetic and measures the kernel, not any swarm.

@@ -77,7 +77,7 @@ svg.diag path{stroke:var(--cyan);stroke-width:1.4;fill:none}
     <h2 class="claim reveal">Write a take. <b>See who answered the same idea on another day.</b></h2>
     <div class="glass reveal" style="text-align:left">
       <h3>The journal</h3>
-      <p class="hint">The journal below was typed by hand to show the shape. No agent wrote it. Add your own takes, or paste a journal you copied earlier.</p>
+      <p class="hint">The journal first shown was typed by hand to show the shape: no agent wrote it. Open your own journal file, add takes, or paste one you copied.</p>
       <div class="form">
         <label for="fDay">Day<input id="fDay" type="date" value="2026-12-04"></label>
         <label for="fAgent">Agent (a label, such as femto agent A)<input id="fAgent" type="text" maxlength="40" value="femto agent A"></label>
@@ -88,6 +88,8 @@ svg.diag path{stroke:var(--cyan);stroke-width:1.4;fill:none}
         <button id="add" class="btn primary" type="button">Add to the journal</button>
         <button id="example" class="btn ghost" type="button">Load the example journal</button>
         <button id="tamper" class="btn ghost" type="button">Break one record</button>
+        <button id="openFile" class="btn ghost" type="button">Open a journal file</button>
+        <input id="file" type="file" accept=".jsonl,.txt,.json,text/plain" hidden aria-label="A journal file, one record per line">
         <button id="copy" class="btn ghost" type="button">Copy the journal</button>
         <button id="clear" class="btn ghost" type="button">Start an empty journal</button>
       </div>
@@ -179,6 +181,9 @@ svg.diag path{stroke:var(--cyan);stroke-width:1.4;fill:none}
 <details class="doc" id="adoption"><summary>Adoption — what it does for your work, and how to roll it out</summary><div class="in">
 <h4>The problem it removes</h4>
 <p>A swarm that runs nightly has no memory between runs. Today's agents cannot see that last Tuesday's agents already took the same idea, so the same ground is covered twice and nobody learns whether the answers agreed.</p>
+<h4>Running on real data: how Kar uses it</h4>
+<p>Kar's three night organs (the builder, the curiosity reader and the dream loop) each append one take per idea per night to a journal on his own machine, through this same kernel. They write the idea they worked on and what came of it. That journal is private and is not published here. To read yours on this page, press "Open a journal file", or run the reader beside the journal and print the cases.</p>
+<p>The first backfill of Kar's own records, on 13 December 2026, wrote 50 takes across 29 nights and found four ideas answered on two different nights: in each, the dream proposed an idea on one night and the builder tried it on another. The verdicts read "diverged", and that is honest: a proposal and a build outcome are different kinds of take, so word overlap between them is a weak signal. A journal of like takes, such as several agents each asked the same question, is what the verdict is for.</p>
 <h4>Roll-out, in order</h4>
 <p><b>Today.</b> Open the page, load the example, add a few takes of your own and read the cases. Nothing to install.</p>
 <p><b>This week.</b> In your nightly job, import <code>kernel.mjs</code>. After each agent answers, call <code>append(journal, {day, agent, idea, take})</code> and keep the returned journal. At the end of the run write <code>toJsonl(journal)</code> to one file in your repository.</p>
