@@ -1,0 +1,1005 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Femto Swarm Across Sessions</title>
+<meta name="description" content="A shared, append-only journal where small agents write their take on the night's build idea, tagged by day. The reader finds the ideas that agents from different days answered, and says whether the answers agree. Runs on your device, offline.">
+<meta name="theme-color" content="#02070c">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+/* house.css — the AI Native house standard: one token sheet, one kit. Every page is built from these and nothing else.
+   HERO · RECEIPTS · THE STACK · THE GLASS · HONEST EXPANDER. The law of the page: the loudest true number leads, every
+   caveat waits behind a click, and no section is prose. Fonts are the house's three faces, served from the page. */
+@font-face{font-family:'Fraunces';src:url('vendor/fonts/fraunces/files/fraunces-latin-full-italic.woff2') format('woff2');font-weight:100 900;font-style:italic;font-display:swap}
+@font-face{font-family:'Fraunces';src:url('vendor/fonts/fraunces/files/fraunces-latin-full-normal.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:'Hanken Grotesk';src:url('vendor/fonts/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'JetBrains Mono';src:url('vendor/fonts/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2') format('woff2');font-weight:100 800;font-display:swap}
+:root{color-scheme:dark;--bg:#02070c;--bg2:#060e18;--panel:#081320;--ink:#e9f2f6;--soft:#aebecb;--muted:#6f8698;--cyan:#49e8c8;--cyan-dim:#1f6a60;--gold:#ffcf6a;--red:#ff6b6b;--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.055);--display:'Fraunces',Georgia,serif;--sans:'Hanken Grotesk',system-ui,-apple-system,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;--gut:max(20px,env(safe-area-inset-left,0px));--gutr:max(20px,env(safe-area-inset-right,0px))}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body{line-height:1.5;font-size:16px}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1080px;margin:0 auto;padding-left:var(--gut);padding-right:var(--gutr)}
+.mono{font-family:var(--mono)}
+em{font-style:italic;font-family:var(--display);font-weight:600}
+code{font:500 .88em var(--mono);color:var(--cyan);overflow-wrap:anywhere}
+.pass{color:var(--cyan)}.fail{color:var(--red)}.pend{color:var(--gold)}.dim{color:var(--muted)}
+
+/* HERO: the crystal behind the headline */
+.hero{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:center;overflow:hidden;background:radial-gradient(120% 90% at 70% 18%,#0a1826 0%,var(--bg) 58%)}
+#crystal{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0}
+.hero-shade{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(2,7,12,.78) 0%,rgba(2,7,12,.34) 46%,rgba(2,7,12,0) 70%),radial-gradient(130% 110% at 50% 42%,transparent 50%,rgba(2,6,12,.7) 100%)}
+.hero .wrap{position:relative;z-index:2;width:100%;padding-block:12vh;pointer-events:none}
+.hero .wrap>*{pointer-events:auto}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.34em;text-transform:uppercase;color:var(--muted);margin:0}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(44px,9vw,104px);line-height:.98;letter-spacing:-.02em;margin:18px 0 0;text-wrap:balance;max-width:14ch}
+h1 em{color:var(--cyan)}
+.sub{font-size:clamp(16px,2.3vw,21px);color:var(--soft);max-width:46ch;margin:26px 0 0;line-height:1.55}
+.cta{display:flex;gap:14px;flex-wrap:wrap;margin-top:38px}
+.btn{display:inline-flex;align-items:center;gap:9px;font-family:var(--mono);font-size:13.5px;letter-spacing:.02em;padding:13px 20px;min-height:46px;border-radius:999px;text-decoration:none;transition:.18s ease;white-space:nowrap;cursor:pointer;border:1px solid transparent;background:none;color:var(--ink)}
+.btn.primary{background:var(--cyan);color:#021310;font-weight:700}
+.btn.primary:hover{transform:translateY(-2px);box-shadow:0 10px 30px -12px var(--cyan)}
+.btn.ghost{border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--cyan);color:var(--cyan)}
+.btn:disabled{opacity:.5;cursor:default;transform:none}
+.facet{position:absolute;z-index:3;left:var(--gut);bottom:22px;font:500 12px/1.5 var(--mono);color:var(--soft);max-width:min(560px,calc(100vw - 40px));min-height:18px;pointer-events:none}
+.facet b{color:var(--ink);font-weight:500}
+
+/* SECTIONS */
+section{position:relative;z-index:2}
+.pad{padding-block:clamp(72px,11vh,140px)}
+.alt{background:linear-gradient(180deg,var(--bg),#040b14);border-top:1px solid var(--line2)}
+.deep{background:var(--bg2);border-top:1px solid var(--line2);border-bottom:1px solid var(--line2)}
+.kline{font-family:var(--mono);font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--cyan);margin:0 0 20px}
+.claim{font-family:var(--display);font-weight:400;font-size:clamp(30px,5.2vw,58px);line-height:1.05;letter-spacing:-.015em;text-wrap:balance;max-width:20ch;margin:0}
+.claim b{font-weight:600}
+.claim em{color:var(--cyan)}
+.lede{color:var(--soft);font-size:clamp(15px,1.9vw,18px);line-height:1.6;max-width:52ch;margin:26px 0 0}
+.lede b{color:var(--ink);font-weight:600}
+
+/* RECEIPTS: the number is the hero */
+/* a receipt's number is sized by its own column (cqi), so a long before→after never pushes a receipt off the page:
+   by default a number of up to 11 characters fits; a row of short numbers (7 or fewer) may be marked .loud */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:64px;border-top:1px solid var(--line);padding-top:48px}
+.stats.loud{--fit:21cqi}
+.stat{min-width:0;container-type:inline-size}
+.stat .n{font-family:var(--mono);font-weight:700;font-size:clamp(30px,4.2vw,56px);font-size:clamp(30px,var(--fit,14.2cqi),76px);line-height:1;letter-spacing:-.02em;white-space:nowrap}
+.stat .n .was{color:var(--muted)}.stat .n .arrow{color:var(--cyan-dim);padding:0 .12em}.stat .n .now{color:var(--cyan)}.stat .n .bad{color:var(--red)}.stat .n .wait{color:var(--gold)}
+.stat .lab{color:var(--soft);font-size:14px;margin-top:16px;line-height:1.5;max-width:28ch}
+.stat .lab b{color:var(--ink);font-weight:600}
+.src{display:inline-block;font:500 11px/1 var(--mono);letter-spacing:.06em;color:var(--muted);text-decoration:none;margin-top:10px;border-bottom:1px dotted var(--muted);padding-bottom:2px}
+.src:hover{color:var(--cyan);border-color:var(--cyan)}
+.wins{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:42px}
+.win{border:1px solid var(--line2);border-radius:16px;padding:26px 22px;background:var(--panel)}
+.win .wn{font-family:var(--mono);font-weight:700;font-size:clamp(26px,3.6vw,42px);color:var(--cyan);letter-spacing:-.02em;line-height:1;white-space:nowrap}
+.win .wn .of{color:var(--muted)}
+.win .wl{color:var(--soft);font-size:13px;margin-top:12px;line-height:1.5}
+
+/* CARDS */
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:44px}
+.acts.two{grid-template-columns:repeat(2,1fr)}
+.act{position:relative;display:flex;flex-direction:column;background:linear-gradient(180deg,var(--panel),#050c15);border:1px solid var(--line2);border-radius:18px;padding:28px 24px 24px;text-decoration:none;transition:.2s ease;overflow:hidden}
+a.act:hover,.act.lift:hover{border-color:var(--cyan);transform:translateY(-4px);box-shadow:0 24px 60px -34px #000}
+.act::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(420px circle at var(--mx,50%) var(--my,0%),rgba(73,232,200,.10),transparent 60%)}
+.act:hover::before{opacity:1}
+.act .num{font-family:var(--mono);font-size:12px;letter-spacing:.22em;color:var(--muted)}
+.act h3{font-family:var(--display);font-weight:500;font-size:26px;letter-spacing:-.01em;margin:14px 0 0}
+.act p{color:var(--soft);font-size:14.5px;line-height:1.55;margin:10px 0 0;flex:1}
+.act .go{font-family:var(--mono);font-size:12.5px;color:var(--cyan);margin-top:18px;display:inline-flex;gap:7px;align-items:center}
+
+/* THE STACK: one line per layer */
+.stack{margin-top:44px;border:1px solid var(--line2);border-radius:18px;overflow:hidden;background:#040b13}
+.srow{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;border-top:1px solid var(--line2);padding:16px 22px;transition:.16s}
+.srow:first-child{border-top:none}
+.srow:hover{background:#08141f}
+.srow .d{font-family:var(--mono);font-size:12px;color:var(--cyan);letter-spacing:.12em}
+.srow .nm{display:flex;gap:6px 14px;align-items:baseline;flex-wrap:wrap;min-width:0}
+.srow .nm b{font-family:var(--display);font-weight:500;font-size:19px}
+.srow .nm span{color:var(--soft);font-size:14px;min-width:0;overflow-wrap:anywhere}
+.srow.red .d{color:var(--red)}.srow.gold .d{color:var(--gold)}
+.tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.tag.off{color:var(--muted);border:1px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.spark{display:block;width:100%;max-width:520px;height:64px;margin:12px 0 0}
+.tag.cy{color:var(--cyan);border:1px solid rgba(73,232,200,.32)}
+.tag.gd{color:var(--gold);border:1px solid rgba(255,207,106,.34);animation:breathe 2.4s ease-in-out infinite}
+.tag.rd{color:var(--red);border:1px solid rgba(255,107,107,.4)}
+/* in a stack row the words are soft; a verdict tag keeps its own colour there, so a failure reads red */
+.srow .nm .tag.off{color:var(--muted)}.srow .nm .tag.cy{color:var(--cyan)}.srow .nm .tag.gd{color:var(--gold)}.srow .nm .tag.rd{color:var(--red)}
+@keyframes breathe{50%{opacity:.55}}
+
+/* THE GLASS: it runs here, on the visitor's own device */
+.glass{margin-top:44px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,#07121d,#040b13);padding:26px 24px;box-shadow:0 30px 80px -50px #000,inset 0 1px 0 rgba(255,255,255,.04)}
+.glass h3{font-family:var(--display);font-weight:500;font-size:24px;margin:0 0 6px}
+.glass .hint{color:var(--soft);font-size:14px;margin:0 0 16px;max-width:60ch}
+.glass .out{font:500 13px/1.6 var(--mono);color:var(--soft);margin:14px 0 0;min-height:22px}
+.glass textarea,.glass input,.glass select{font:500 13px/1.5 var(--mono);color:var(--ink);background:rgba(2,7,12,.75);border:1px solid var(--line);border-radius:10px;padding:10px 12px;max-width:100%;min-height:42px}
+.glass textarea{width:100%;min-height:128px}
+.glass label{font:500 11px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:inline-flex;flex-direction:column;gap:5px}
+.row{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.box{border:1px solid var(--line2);border-radius:14px;padding:14px 16px;background:rgba(2,7,12,.5);min-width:0}
+.box h4{font:500 11px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+pre{font:500 12.5px/1.55 var(--mono);color:var(--ink);margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.wall svg{width:100%;height:auto;display:block}
+.wall rect{cursor:pointer;transition:opacity .15s}
+.wall rect:hover{opacity:.7}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;margin:12px 0 0;font:500 11.5px/1.4 var(--mono);color:var(--muted)}
+.key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+
+/* PROOF + THE HONEST EXPANDER */
+.proof{text-align:center}
+.proof .hl{font-family:var(--display);font-style:italic;font-weight:500;font-size:clamp(38px,8vw,88px);line-height:1;letter-spacing:-.02em;margin:0}
+.proof .hl .a{color:var(--muted)}.proof .hl .b{color:var(--cyan)}
+.proof .sub2{color:var(--soft);margin:24px auto 0;max-width:42ch;font-size:16px}
+.links{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:36px}
+.plink{font-family:var(--mono);font-size:13px;text-decoration:none;color:var(--ink);border:1px solid var(--line);padding:11px 18px;border-radius:999px;transition:.18s;min-height:44px;display:inline-flex;align-items:center}
+.plink:hover{border-color:var(--cyan);color:var(--cyan)}
+details.honest{max-width:680px;margin:22px auto 0;border:1px solid var(--line2);border-radius:14px;background:#040b13;text-align:left}
+details.honest:first-of-type{margin-top:52px}
+details.honest summary{font-family:var(--mono);font-size:12.5px;letter-spacing:.04em;color:var(--muted);padding:16px 20px;cursor:pointer;list-style:none;min-height:48px}
+details.honest summary::-webkit-details-marker{display:none}
+details.honest summary::before{content:"+ ";color:var(--cyan)}
+details.honest[open] summary::before{content:"– "}
+details.honest .in{padding:0 20px 20px;color:var(--soft);font-size:14px;line-height:1.6}
+details.honest .in p{margin:0 0 10px}
+details.honest .in b{color:var(--ink)}
+details.honest .in a{color:var(--cyan)}
+
+footer{border-top:1px solid var(--line2);padding-block:46px;position:relative;z-index:2}
+.frow{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+.brand{font-family:var(--display);font-size:22px}
+.taglist{font-family:var(--mono);font-size:12px;color:var(--muted);line-height:1.9;letter-spacing:.02em}
+.taglist span{color:var(--cyan)}
+.fnote{font-family:var(--mono);font-size:11.5px;color:var(--muted);margin-top:14px;letter-spacing:.02em;line-height:1.8}
+.fnote a{color:var(--soft)}
+
+/* MOTION */
+.js .reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}
+.js .reveal.in{opacity:1;transform:none}
+@media(max-width:860px){.acts{grid-template-columns:repeat(2,1fr)}.wins{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){.stats{grid-template-columns:1fr;gap:40px}.two{grid-template-columns:1fr}.hero-shade{background:linear-gradient(180deg,rgba(2,7,12,.2) 0%,rgba(2,7,12,.82) 62%)}.hero{align-items:flex-end}.hero .wrap{padding-block:9vh}}
+@media(max-width:680px){.acts,.acts.two{grid-template-columns:1fr}.srow{grid-template-columns:48px minmax(0,1fr);padding:14px 16px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.js .reveal{opacity:1;transform:none;transition:none}.tag.gd{animation:none}.btn,.act{transition:none}}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+@media(max-width:700px){.form{grid-template-columns:1fr}}
+.form label{width:100%}
+.form input,.form textarea{width:100%}
+.form .wide{grid-column:1/-1}
+.ctrl{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin:12px 0}
+.lc{display:grid;grid-template-columns:1.2fr 1fr;gap:16px;margin-top:18px}
+@media(max-width:820px){.lc{grid-template-columns:1fr}}
+.pane{border:1px solid var(--line);border-radius:12px;padding:14px;background:rgba(2,7,12,.6);min-height:150px;max-height:460px;overflow:auto}
+.pane h4{font:500 11px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.day{font:600 12px var(--mono);color:var(--gold);margin:12px 0 4px}
+.day:first-of-type{margin-top:0}
+.rec{border-top:1px solid var(--line2);padding:8px 4px;font-size:13.5px;line-height:1.5;color:var(--soft)}
+.rec b{font:600 12px var(--mono);color:var(--cyan)}
+.rec .idea{color:var(--ink)}
+.rec .h{font:500 10.5px var(--mono);color:var(--muted)}
+.rec.bad{outline:2px solid var(--red);outline-offset:1px;border-radius:6px}
+.case{border:1px solid var(--line2);border-radius:10px;padding:10px 12px;margin-bottom:10px;background:#050d16}
+.case .t{color:var(--ink);font-weight:600}
+.case .m{font:500 11.5px/1.6 var(--mono);color:var(--muted)}
+.v{font:600 11px var(--mono);letter-spacing:.05em;text-transform:uppercase;padding:2px 8px;border-radius:99px;margin-left:6px}
+.v.converged{background:rgba(73,232,200,.15);color:var(--cyan)}
+.v.partial{background:rgba(255,207,106,.15);color:var(--gold)}
+.v.diverged{background:rgba(255,107,107,.14);color:var(--red)}
+.empty{color:var(--muted);font:500 13px var(--mono)}
+.chain{font:600 13px var(--mono);margin:10px 0 0}
+details.doc{max-width:900px;margin:14px auto 0;border:1px solid var(--line2);border-radius:14px;background:#040b13;text-align:left}
+details.doc>summary{font-family:var(--mono);font-size:13.5px;letter-spacing:.03em;color:var(--ink);padding:16px 20px;cursor:pointer;list-style:none;min-height:48px}
+details.doc>summary::-webkit-details-marker{display:none}
+details.doc>summary::before{content:"+ ";color:var(--cyan)}
+details.doc[open]>summary::before{content:"– "}
+details.doc .in{padding:0 22px 22px;color:var(--soft);font-size:14.5px;line-height:1.65}
+details.doc .in h4{font:600 13px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--cyan);margin:22px 0 6px}
+details.doc .in p{margin:0 0 10px}
+details.doc .in b{color:var(--ink)}
+details.doc table{border-collapse:collapse;width:100%;font-size:13px;margin:8px 0 14px}
+details.doc th,details.doc td{border:1px solid var(--line2);padding:7px 9px;text-align:left;vertical-align:top}
+details.doc th{font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.steps{max-width:760px;margin:18px auto 0;padding-left:22px;color:var(--soft);line-height:1.7;text-align:left}
+.steps b{color:var(--ink)}
+svg.diag{width:100%;height:auto;margin:10px 0}
+svg.diag text{font:500 12px var(--mono);fill:var(--ink)}
+svg.diag .s{font-size:10.5px;fill:var(--muted)}
+svg.diag rect{fill:#07121d;stroke:var(--cyan-dim);stroke-width:1.2}
+svg.diag path{stroke:var(--cyan);stroke-width:1.4;fill:none}
+</style>
+</head>
+<body>
+<header class="hero" id="top">
+  <canvas id="crystal" role="img" aria-label="A crystal of 32 faces. Each lit face is one of this build's claims: cyan when it passed, red when it failed, gold while it is still being sealed."></canvas>
+  <div class="hero-shade"></div>
+  <div class="wrap">
+    <p class="eyebrow">AI Native Solutions · Femto Swarm Across Sessions</p>
+    <h1>What the swarm said yesterday, <em>today's swarm can read.</em></h1>
+    <p class="sub">A shared, append-only journal. Each small agent writes its take on the night's build idea, tagged by day. The reader finds the ideas that agents from different days answered, and says whether the answers agree. Plain code: no model runs here.</p>
+    <div class="cta"><a class="btn primary" href="#try">Try the journal →</a><a class="btn ghost" href="#result">See the sealed run</a></div>
+  </div>
+  <p class="facet" id="facet" aria-live="polite">7 claims passed · 0 failed and kept · point at a face</p>
+</header>
+
+<section class="pad proof" id="try">
+  <div class="wrap">
+    <p class="kline reveal">Try it</p>
+    <h2 class="claim reveal">Write a take. <b>See who answered the same idea on another day.</b></h2>
+    <div class="glass reveal" style="text-align:left">
+      <h3>The journal</h3>
+      <p class="hint">The journal below was typed by hand to show the shape. No agent wrote it. Add your own takes, or paste a journal you copied earlier.</p>
+      <div class="form">
+        <label for="fDay">Day<input id="fDay" type="date" value="2026-12-04"></label>
+        <label for="fAgent">Agent (a label, such as femto agent A)<input id="fAgent" type="text" maxlength="40" value="femto agent A"></label>
+        <label class="wide" for="fIdea">The idea<input id="fIdea" type="text" maxlength="300" value="A rota tool for the village hall"></label>
+        <label class="wide" for="fTake">Its take<textarea id="fTake" rows="3" maxlength="2000">A weekly rota grid with a print view, kept offline.</textarea></label>
+      </div>
+      <div class="ctrl">
+        <button id="add" class="btn primary" type="button">Add to the journal</button>
+        <button id="example" class="btn ghost" type="button">Load the example journal</button>
+        <button id="tamper" class="btn ghost" type="button">Break one record</button>
+        <button id="copy" class="btn ghost" type="button">Copy the journal</button>
+        <button id="clear" class="btn ghost" type="button">Start an empty journal</button>
+      </div>
+      <p class="out" id="status" aria-live="polite">Loading.</p>
+      <p class="chain" id="chain" aria-live="polite"></p>
+      <div class="lc">
+        <div class="pane"><h4>The journal, by day</h4><div id="journal"></div></div>
+        <div class="pane"><h4>Answered on different days</h4><div id="cases"></div></div>
+      </div>
+      <div class="ctrl" style="margin-top:18px">
+        <label class="wide" for="paste" style="flex:1 1 100%">Paste a journal (one record per line)<textarea id="paste" rows="3" spellcheck="false" placeholder="Paste what Copy the journal gave you."></textarea></label>
+        <button id="load" class="btn ghost" type="button">Read the pasted journal</button>
+      </div>
+    </div>
+    <ol class="steps reveal">
+      <li><b>Load the example</b> (or leave it) and look at "Answered on different days": ideas the example's agents wrote about on more than one day.</li>
+      <li><b>Add a take.</b> Keep the idea's words, change the day: the case grows, with a verdict on whether the takes agree.</li>
+      <li><b>Break one record.</b> The chain check names the first record that no longer matches. Load the example to repair.</li>
+      <li><b>Copy the journal</b> and paste it next session: yesterday's takes are there, checked, before today's agents write.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="pad" id="result">
+  <div class="wrap">
+    <p class="kline reveal">The result</p>
+    <h2 class="claim reveal">One sealed run on five seeded journals. <b>Every number re-derived here.</b></h2>
+    <div class="stats" id="receipts"><div class="stat reveal"><div class="n"><span class="was">789</span><span class="arrow">→</span><span class="now">60</span></div><div class="lab">takes written, then cross-day cases found, across 5 seeded journals</div><a class="src" href="data/run.json">receipt: the recorded run ↗</a></div><div class="stat reveal"><div class="n"><span class="was">1578</span><span class="arrow">→</span><span class="now">1578</span></div><div class="lab">single-record changes tried, then changes caught</div><a class="src" href="data/run.json">receipt: the recorded run ↗</a></div><div class="stat reveal"><div class="n"><span class="was">5</span><span class="arrow">→</span><span class="now">5</span></div><div class="lab">journals checked, then journals that passed every check</div><a class="src" href="data/run.json">receipt: the recorded run ↗</a></div></div>
+  </div>
+</section>
+
+<section class="pad alt" id="claims">
+  <div class="wrap">
+    <p class="kline reveal">The claims, written down first</p>
+    <h2 class="claim reveal">The pass marks were fixed <b>before the run.</b></h2>
+    <div class="stack reveal" id="claimStack"><div class="srow "><div class="d">C1</div><div class="nm"><b>The run is whole</b><span>5 of 5 journals have a record</span><span class="tag cy">pass</span></div></div><div class="srow "><div class="d">C2</div><div class="nm"><b>The journal is append-only</b><span>5 of 5 journals only ever grew</span><span class="tag cy">pass</span></div></div><div class="srow "><div class="d">C3</div><div class="nm"><b>The chain holds</b><span>5 of 5 journals verified at every step</span><span class="tag cy">pass</span></div></div><div class="srow "><div class="d">C4</div><div class="nm"><b>Any single change is caught</b><span>5 of 5 journals caught every change</span><span class="tag cy">pass</span></div></div><div class="srow "><div class="d">C5</div><div class="nm"><b>No false case</b><span>5 of 5 journals reported no false case</span><span class="tag cy">pass</span></div></div><div class="srow "><div class="d">C6</div><div class="nm"><b>No missed case</b><span>5 of 5 journals missed no case</span><span class="tag cy">pass</span></div></div><div class="srow "><div class="d">C7</div><div class="nm"><b>Same journal, same readout</b><span>5 of 5 journals read the same twice</span><span class="tag cy">pass</span></div></div></div>
+  </div>
+</section>
+
+<section class="pad proof" id="glass">
+  <div class="wrap">
+    <h2 class="hl reveal"><span class="a">Don't trust us.</span><br><span class="b">Judge it again.</span></h2>
+    <p class="sub2 reveal">Your browser reads the recorded run and rules on every claim with the same gated code.</p>
+    <div class="glass reveal" style="text-align:left"><h3>Judge the run in this tab</h3><div class="row"><button id="rejudge" class="btn primary" type="button">Judge it again</button></div><p class="out" id="rejudgeOut" aria-live="polite">Press the button.</p></div>
+    <details class="honest reveal"><summary>What this does — and doesn't — claim</summary><div class="in">
+      <p><b>The sealed run is about the kernel, not about any agent.</b> Its five journals are synthetic: a seeded generator drew the ideas and takes. It shows the journal and the reader behave as written, not that any swarm said anything.</p>
+      <p><b>"The same idea" means the same words.</b> Case, order, punctuation and small filler words are ignored. Two ideas worded with different words are two ideas, even if a person would call them one.</p>
+      <p><b>"Agree" means the takes share words.</b> The verdict is word overlap, not meaning. Two takes can agree in substance and score low.</p>
+      <p><b>The chain catches edits, not forgers.</b> It is a checksum. Someone who rewrites every later record and recomputes the checks cannot be told from the original.</p>
+      <p><b>One writer at a time.</b> The journal is a single line of records. Two writers adding at once need a lock this page does not provide.</p>
+      <p><b>Nothing is claimed early.</b> A claim with no run behind it says "sealing now".</p>
+      <p><b>A failed claim stays.</b> It is kept on this page, in red.</p></div></details>
+  </div>
+</section>
+
+<section class="pad alt" id="docs">
+  <div class="wrap">
+    <p class="kline reveal">Everything you need to understand and adopt it</p>
+    <h2 class="claim reveal">Open any section. <b>None of it needs the repository.</b></h2>
+
+<details class="doc" id="how"><summary>How it works — traced from a real run</summary><div class="in">
+<p>The kernel does four jobs: it appends a record, it checks the chain, it groups takes by idea, and it compares takes across days. The trace below is not a mock-up: your browser ran the kernel just now on three takes and wrote down what each step did.</p>
+<svg class="diag" viewBox="0 0 760 118" role="img" aria-label="Four boxes joined by arrows: a take is appended to the journal and chained to the record before it; the idea is reduced to a key; takes with the same key on different days form a case; the takes in a case are compared and given a verdict.">
+<rect x="4" y="30" width="170" height="58" rx="8"/><text x="89" y="55" text-anchor="middle">1 APPEND</text><text class="s" x="89" y="73" text-anchor="middle">chained to the last record</text>
+<rect x="204" y="30" width="160" height="58" rx="8"/><text x="284" y="55" text-anchor="middle">2 KEY</text><text class="s" x="284" y="73" text-anchor="middle">the idea's words, sorted</text>
+<rect x="394" y="30" width="170" height="58" rx="8"/><text x="479" y="55" text-anchor="middle">3 GROUP</text><text class="s" x="479" y="73" text-anchor="middle">same key, 2+ days: a case</text>
+<rect x="594" y="30" width="162" height="58" rx="8"/><text x="675" y="55" text-anchor="middle">4 COMPARE</text><text class="s" x="675" y="73" text-anchor="middle">overlap, then a verdict</text>
+<path d="M174 59h30M364 59h30M564 59h30"/><path d="M198 54l6 5-6 5M388 54l6 5-6 5M588 54l6 5-6 5"/>
+</svg>
+<div id="trace" aria-live="polite">Tracing.</div>
+<h4>What each step does</h4>
+<p><b>1 Append.</b> A take is a day, an agent label, an idea and the take itself. It is checked (a real date, sensible lengths, not already written by that agent on that idea that day), numbered, and given a checksum of itself and the record before it. The old journal is never changed: you get a new one.</p>
+<p><b>2 Key.</b> The idea's words are lower-cased, stripped of small filler words, de-duplicated and sorted. Two ideas with the same key are the same idea.</p>
+<p><b>3 Group.</b> Takes with the same key are gathered. If they fall on two or more different days, the idea is a case. Takes on a single day are not.</p>
+<p><b>4 Compare.</b> Every pair of takes from different days is scored by the share of words they have in common, from 0 to 1. The best pair sets the verdict: converged from 0.5, partial from 0.2, otherwise diverged.</p>
+</div></details>
+
+<details class="doc" id="blueprint"><summary>Blueprint — how it is built, organ by organ</summary><div class="in">
+<table><tr><th>Organ</th><th>What it is</th><th>How it is held</th></tr>
+<tr><td><code>kernel.mjs</code></td><td>The whole of the logic: append, verify, text round trip, by-day view, overlap, cross-day cases, summary. Pure and total.</td><td>Mutation-gated: every mutant killed. Fuzzed with garbage; it never throws.</td></tr>
+<tr><td><code>src/claims.mjs</code></td><td>The seven claims and how a recorded run is judged against them.</td><td>Mutation-gated; sealed before the run.</td></tr>
+<tr><td><code>scripts/run.mjs</code></td><td>Builds five synthetic journals from fixed seeds and checks the kernel against brute-force answers it works out itself.</td><td>Writes <code>data/run.json</code> with the seal's hash.</td></tr>
+<tr><td><code>index.html</code></td><td>This page. The kernels are inlined byte for byte, so the logic you are using is the logic that was gated.</td><td>A test rebuilds it and fails on any difference.</td></tr>
+<tr><td><code>sw.js</code>, manifest</td><td>Offline use and "install to home screen".</td><td>Caches only this page's own files.</td></tr></table>
+<p>The journal is one file of lines of JSON: one record per line, each carrying the checksum of the one before. The page keeps the journal in memory only, and its security policy blocks every outgoing connection except to its own files.</p>
+<p>A swarm member is a label and nothing else. The kernel does not know or care what wrote a take, so the same journal serves any mix of small agents.</p>
+</div></details>
+
+<details class="doc" id="adoption"><summary>Adoption — what it does for your work, and how to roll it out</summary><div class="in">
+<h4>The problem it removes</h4>
+<p>A swarm that runs nightly has no memory between runs. Today's agents cannot see that last Tuesday's agents already took the same idea, so the same ground is covered twice and nobody learns whether the answers agreed.</p>
+<h4>Roll-out, in order</h4>
+<p><b>Today.</b> Open the page, load the example, add a few takes of your own and read the cases. Nothing to install.</p>
+<p><b>This week.</b> In your nightly job, import <code>kernel.mjs</code>. After each agent answers, call <code>append(journal, {day, agent, idea, take})</code> and keep the returned journal. At the end of the run write <code>toJsonl(journal)</code> to one file in your repository.</p>
+<p><b>Next morning.</b> Before the agents write, read the file with <code>fromJsonl</code> (it refuses a journal that has been altered), then call <code>crossDay(journal)</code>. Show each agent the cases on its idea, or only log them.</p>
+<p><b>Later.</b> Use <code>byDay</code> and <code>summary</code> for a one-line digest of what the swarm has covered and where it keeps converging.</p>
+</div></details>
+
+<details class="doc" id="paper"><summary>White paper — a memory for a swarm that is rebuilt every night</summary><div class="in">
+<h4>The problem</h4>
+<p>Small models are cheap enough to run in a crowd, so a swarm of them may each take the night's idea. Each night's session ends and its context is gone. The next night starts clean. Three things are lost: what was said, whether anyone already said it, and whether the answers agreed.</p>
+<h4>The method</h4>
+<p>A journal outside the sessions. It is append-only: a record is never edited, only followed by another. Each record carries a checksum over its own fields and the previous record's checksum, so any later change to any record breaks every checksum after it, and the check names the first record that does not match. A reader reduces each idea to the set of its words, groups records by that set, and keeps the groups that span two or more days. Within a group it scores each pair of takes from different days by word overlap.</p>
+<h4>What the sealed run shows</h4>
+<p>Five synthetic journals of 200 takes were built from fixed seeds. Seven claims were written down before the run and sealed. The receipts above give the counts. They show that appending never changed an earlier record, that every one of the single-record changes tried was caught, and that the reader reported every cross-day case and no false one, against a brute-force grouping worked out separately.</p>
+<h4>What it does not show</h4>
+<p>It says nothing about the quality of any agent's take, and word overlap is a crude proxy for agreement. The checksum is not a signature. The synthetic journals are not a swarm, so the run does not show how often real agents would repeat each other.</p>
+</div></details>
+
+<details class="doc" id="brochure"><summary>Brochure — the case for a buyer, with nothing hedged</summary><div class="in">
+<h4>What you are buying</h4>
+<p>A small, deterministic memory layer for a swarm of small agents, and a page that shows it working. It is MIT-licensed: you may use, copy, change and resell it. The licence holder is Simon Gant; it was built by Kar and is supplied by AI Native Solutions.</p>
+<h4>What it does for each role</h4>
+<table><tr><th>Role</th><th>Benefit</th></tr>
+<tr><td>CEO</td><td>A swarm that remembers what it has said. You can see when separate nights reach the same idea, and whether they reached the same answer.</td></tr>
+<tr><td>CFO</td><td>No licence, seat or usage cost, and no extra model calls: the layer is plain code over a text file. It also stops the swarm paying twice for the same idea.</td></tr>
+<tr><td>COO</td><td>Less duplicated overnight work, and a morning digest of where the swarm repeated itself and where it disagreed.</td></tr>
+<tr><td>CTO / CISO</td><td>Deterministic, mutation-tested, no dependency, no network, no storage. Tampering with a past record is detected and located. The page's security policy forbids outgoing connections.</td></tr>
+<tr><td>Research lead</td><td>Cross-day convergence is a signal: an idea three different nights answered alike is stronger than one night's take.</td></tr>
+<tr><td>Engineers</td><td>One small file, nine functions, no state. It runs in Node, a browser or a job runner.</td></tr></table>
+<h4>The comparison, straight</h4>
+<table><tr><th></th><th>This kernel</th><th>A hosted agent-memory service or vector store</th></tr>
+<tr><td>Cost</td><td>MIT, free; a text file</td><td>Normally metered or per seat; ask the vendor for current rates</td></tr>
+<tr><td>Where the takes live</td><td>In your file</td><td>On the vendor's servers</td></tr>
+<tr><td>Finds the same idea</td><td>By identical words only</td><td>By meaning, which is stronger and fuzzier. That is real value this does not have.</td></tr>
+<tr><td>Detects tampering</td><td>Yes, located to the record</td><td>Varies</td></tr></table>
+<p>No saving figure is quoted. Any figure depends on rates this page cannot source and on swarm sizes it cannot know. The honest statement is that this costs nothing and does less than a memory service built on meaning.</p>
+<h4>Security, compliance and data protection</h4>
+<p><b>Data in:</b> only what you type or paste. <b>Data out:</b> none: the page's content security policy allows connections to its own origin only, and it never writes to storage or cookies. <b>Personal data:</b> a journal holds whatever your agents wrote; if that includes personal data, the file is yours to protect, because nothing leaves your device. <b>Supply chain:</b> no third-party script, font service or analytics. <b>Injection:</b> everything you type is escaped before it is shown.</p>
+<h4>Deployment and support</h4>
+<p>Serve four static files, or open the page from disk; in a job, import one module. No server, database or account. Support is the public repository: no service-level agreement and no helpdesk, and you own the copy you take.</p>
+<h4>Risks answered straight</h4>
+<table><tr><th>Risk</th><th>Answer</th></tr>
+<tr><td>"Different wording means a missed match."</td><td>Correct. The key is the idea's words, so a rephrased idea is a new idea. Keep the idea text stable, or normalise it before you append.</td></tr>
+<tr><td>"Word overlap is not agreement."</td><td>Correct. Treat the verdict as a pointer to read the takes, not a ruling.</td></tr>
+<tr><td>"The checksum is not a signature."</td><td>Correct. It catches edits and accidents. For a forger, keep the file in version control and sign the commits.</td></tr>
+<tr><td>"Two writers at once."</td><td>Not handled. Write from one job at a time.</td></tr>
+<tr><td>"The sealed run is synthetic."</td><td>Yes, and says so. It proves the kernel, not the swarm.</td></tr>
+<tr><td>"Who maintains it?"</td><td>The licence is yours to take and keep. There is no commitment to updates.</td></tr></table>
+<h4>The case for the board</h4>
+<p>It costs nothing, sends nothing out, and gives a nightly swarm the one thing it lacks: a checked memory of what earlier nights said. It is small enough to audit in an afternoon and carries no commitment. The downside is an afternoon; the upside is knowing where your swarm repeats itself and where it converges.</p>
+</div></details>
+
+<details class="doc" id="walk"><summary>Buyer walkthrough — five simulated visitors, every gap fixed</summary><div class="in" id="walkBody">
+<p><b>These are simulated visitors, played by Kar, not real buyers.</b> Kar worked through the page in a browser asking each role's question, pressed every control and read every number. What each found is below; where a visitor found no gap, it says so.</p>
+<table><tr><th>Visitor</th><th>What was checked</th><th>What was found</th></tr>
+<tr><td>CEO</td><td>The example journal, the "Answered on different days" pane, the verdicts.</td><td>The first screen shows two cases with a plain verdict each. No gap.</td></tr>
+<tr><td>CFO</td><td>Brochure, comparison, risk table.</td><td>Asked for a saving figure. The page quotes none and says why. Kept as it is.</td></tr>
+<tr><td>CISO</td><td>Break one record, then Add; Add with a bad day and a repeat; pasting a malformed line; a take containing markup; the network log.</td><td>Break names record 5 and outlines it in red. Add on a broken journal is refused with the reason. A bad day, a repeat and a malformed paste are each refused in words. Markup is shown as text, not run. Requests went only to the page's own files. No gap.</td></tr>
+<tr><td>Engineer</td><td>Copy the journal, then Paste and Read it back; the nightly-job recipe.</td><td>In a browser that refuses clipboard access, Copy puts the journal in the paste box instead of failing silently. That fallback was built for exactly this and was seen working.</td></tr>
+<tr><td>Board member</td><td>Judge it again, seven claims, a phone-sized screen.</td><td>All seven pass; nothing overflows at 375 pixels wide. The page says the sealed run is synthetic, in the claims, the limits and here.</td></tr></table>
+<p>Before this pass, the kernel's own mutation gate left six mutants alive: one was a test too weak, five were code that carried a comparison that could never matter. Both kinds were fixed in the kernel, not excused: the final gate has no survivor.</p>
+</div></details>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap frow">
+    <div><div class="brand">Femto Swarm Across Sessions</div><div class="fnote">Built by Kar · MIT licence (holder Simon Gant) · supplied by <a href="https://www.ai-nativesolutions.com">AI Native Solutions</a><br>Powered by the Konomi architecture, created by Thomas Frumkin.</div></div>
+    <div class="taglist"><span>›</span> AI you own. Proof you can re-run.<br><span>›</span> Verify or dissolve, shown.</div>
+  </div>
+</footer>
+<script type="module">
+// vendor/house/crystal.js, inlined byte for byte (imports read the scopes above; export removed)
+const CRYSTAL = (() => {
+// crystal.js — the house hero: a living crystal, drawn by one fragment shader. No library is fetched.
+//
+// It is a real solid, not a picture of one: a 32-faced gem (an icosahedron cut by a dodecahedron) that every pixel's
+// ray is intersected with exactly. Light is bent into the body, carried through it, turned back where it cannot leave
+// and bent out again, once for each of three colours, so the facets split light the way glass does. The body absorbs
+// as it carries; its edges burn; a slow lattice of light moves inside it.
+//
+// And it is bound to data. Each of the 32 faces holds a state the page gives it: dark, proven (cyan), sealing (gold,
+// breathing) or failed (red, kept). A page lights a face only for a receipt it has re-derived, so the crystal is the
+// record, not decoration. A face can be pointed at and pressed: the page is told which one.
+//
+//   mount(canvas, options) → { setFaces, setEnergy, setCentre, onHover, onPick, redraw, destroy, FACES }   or null
+// It decides nothing. With no WebGL the canvas is left as it is (the page's own background shows) and null is returned.
+
+const FACES = 32;
+const STATE = { dark: 0, proven: 1, sealing: 2, failed: 3 };
+const PHI = (1 + Math.sqrt(5)) / 2;
+const unit = (v) => { const l = Math.hypot(v[0], v[1], v[2]); return [v[0] / l, v[1] / l, v[2] / l]; };
+// ten icosahedron normals, then six dodecahedron normals; each stands for a pair of opposite faces (i and i + 16)
+const NORMALS = [[1, 1, 1], [-1, 1, 1], [1, -1, 1], [1, 1, -1], [0, 1, PHI + 1], [0, -1, PHI + 1], [PHI + 1, 0, 1], [-PHI - 1, 0, 1], [1, PHI + 1, 0], [-1, PHI + 1, 0], [0, PHI, 1], [0, -PHI, 1], [1, 0, PHI], [-1, 0, PHI], [PHI, 1, 0], [-PHI, 1, 0]].map(unit);
+const R_ICOSA = 1.2, R_CUT = 1.37, CAMERA = 5.2, FOV = 0.8284;
+
+const VERT = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+const FRAG = `
+precision highp float;
+uniform vec2 uRes; uniform float uTime; uniform mat3 uRot; uniform mat3 uInv; uniform vec3 uCen;
+uniform vec3 uN[16]; uniform float uR[16]; uniform float uState[32]; uniform float uEnergy; uniform float uHot;
+const vec3 CYAN = vec3(0.286, 0.910, 0.784); const vec3 GOLD = vec3(1.0, 0.812, 0.416); const vec3 RED = vec3(1.0, 0.42, 0.42);
+float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float hash3(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float noise(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(hash3(i), hash3(i + vec3(1,0,0)), f.x), mix(hash3(i + vec3(0,1,0)), hash3(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(hash3(i + vec3(0,0,1)), hash3(i + vec3(1,0,1)), f.x), mix(hash3(i + vec3(0,1,1)), hash3(i + vec3(1,1,1)), f.x), f.y), f.z); }
+vec3 tint(float s){ return s < 0.5 ? vec3(0.0) : s < 1.5 ? CYAN : s < 2.5 ? GOLD : RED; }
+// the solid: sixteen pairs of planes. Where a ray enters and leaves, through which faces, and how near an edge.
+bool solid(vec3 ro, vec3 rd, out float tN, out float tF, out vec3 nN, out vec3 nF, out float sN, out float sF, out float eN, out float eF, out float iN){
+  tN = -1e9; tF = 1e9; float tN2 = -1e9; float tF2 = 1e9; nN = vec3(0.0); nF = vec3(0.0); sN = 0.0; sF = 0.0; iN = -1.0;
+  for (int i = 0; i < 16; i++){
+    vec3 n = uN[i]; float dn = dot(rd, n); dn = abs(dn) < 1e-5 ? 1e-5 : dn; float po = dot(ro, n);
+    float tp = (uR[i] - po) / dn; float tm = (-uR[i] - po) / dn;
+    float ta; float tb; vec3 na; vec3 nb; float sa; float sb; float ia;
+    if (dn < 0.0) { ta = tp; na = n; sa = uState[i]; ia = float(i); tb = tm; nb = -n; sb = uState[i + 16]; }
+    else { ta = tm; na = -n; sa = uState[i + 16]; ia = float(i) + 16.0; tb = tp; nb = n; sb = uState[i]; }
+    if (ta > tN) { tN2 = tN; tN = ta; nN = na; sN = sa; iN = ia; } else if (ta > tN2) { tN2 = ta; }
+    if (tb < tF) { tF2 = tF; tF = tb; nF = nb; sF = sb; } else if (tb < tF2) { tF2 = tb; }
+  }
+  eN = tN - tN2; eF = tF2 - tF;
+  return tN < tF && tF > 0.0;
+}
+// what the crystal reflects and bends: a dark sea, three lamps, a horizon, slow bars of light
+vec3 world(vec3 d){
+  vec3 c = mix(vec3(0.0006, 0.003, 0.006), vec3(0.006, 0.028, 0.042), pow(clamp(d.y * 0.5 + 0.5, 0.0, 1.0), 1.5));
+  c += CYAN * 2.2 * pow(max(dot(d, normalize(vec3(0.6, 0.7, 0.4))), 0.0), 26.0);
+  c += vec3(0.6, 0.8, 1.0) * 1.3 * pow(max(dot(d, normalize(vec3(-0.7, 0.3, 0.5))), 0.0), 60.0);
+  c += GOLD * 0.55 * pow(max(dot(d, normalize(vec3(0.1, -0.8, 0.5))), 0.0), 28.0);
+  c += vec3(0.15, 0.5, 0.45) * exp(-abs(d.y) * 14.0) * 0.12;
+  float bars = smoothstep(0.9, 1.0, sin(d.x * 9.0 + d.z * 5.0 + uTime * 0.07) * 0.5 + 0.5);
+  return c + vec3(0.5, 0.9, 0.85) * bars * 0.22 * smoothstep(-0.2, 0.6, d.y);
+}
+// one colour of light through the body: bent in, carried, turned back once if it cannot leave, bent out
+vec3 through(vec3 p, vec3 rd, vec3 n, float ior, out float path, out float sX, out float eX){
+  vec3 d = refract(rd, n, 1.0 / ior); vec3 o = p - n * 0.003; vec3 leave = d; path = 0.0; sX = 0.0; eX = 1.0;
+  for (int b = 0; b < 2; b++){
+    float tN; float tF; vec3 nN; vec3 nF; float sN; float sF; float eN; float eF; float iN;
+    solid(o, d, tN, tF, nN, nF, sN, sF, eN, eF, iN);
+    path += max(tF, 0.0);
+    if (b == 0) { sX = sF; eX = eF; }
+    vec3 r = refract(d, -nF, ior);
+    if (dot(r, r) > 0.0) { leave = r; break; }
+    vec3 q = o + d * tF; d = reflect(d, -nF); o = q - nF * 0.003; leave = d;
+  }
+  return leave;
+}
+void main(){
+  vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
+  vec3 ro = vec3(0.0, 0.0, ${CAMERA.toFixed(1)}); vec3 rd = normalize(vec3(uv * ${FOV.toFixed(4)}, -1.0));
+  // the room: depth, a breath of light round the crystal, three drifts of dust
+  vec3 col = mix(vec3(0.0002, 0.0008, 0.0016), vec3(0.0016, 0.0042, 0.0085), exp(-length(uv - vec2(0.36, 0.3)) * 1.9));
+  float near = length(cross(rd, uCen - ro));
+  col += CYAN * 0.010 * uEnergy * exp(-near * near * 0.42);
+  for (int k = 0; k < 3; k++){
+    float sc = 14.0 + float(k) * 11.0; vec2 g = uv * sc + vec2(uTime * 0.010 * float(k + 1), uTime * 0.006);
+    vec2 id = floor(g); vec2 f = fract(g) - 0.5; float h = hash(id + float(k) * 17.0);
+    vec2 o = vec2(hash(id + 3.1), hash(id + 7.7)) - 0.5; float tw = 0.5 + 0.5 * sin(uTime * (0.6 + h * 2.0) + h * 40.0);
+    col += vec3(0.56, 0.91, 0.85) * smoothstep(0.045, 0.0, length(f - o * 0.7)) * step(0.9, h) * tw * (0.22 - 0.05 * float(k));
+  }
+  vec3 lo = uInv * (ro - uCen); vec3 ld = uInv * rd;
+  float tN; float tF; vec3 nN; vec3 nF; float sN; float sF; float eN; float eF; float iN;
+  if (solid(lo, ld, tN, tF, nN, nF, sN, sF, eN, eF, iN) && tN > 0.0){
+    vec3 p = lo + ld * tN; float facing = max(dot(-ld, nN), 0.0); float fres = pow(1.0 - facing, 3.0);
+    float pa; float sa; float ea; float pathG; float sX; float eX;
+    vec3 dr = through(p, ld, nN, 1.41, pa, sa, ea);
+    vec3 dg = through(p, ld, nN, 1.45, pathG, sX, eX);
+    vec3 db = through(p, ld, nN, 1.50, pa, sa, ea);
+    vec3 bent = vec3(world(uRot * dr).r, world(uRot * dg).g, world(uRot * db).b);
+    vec3 body = exp(-pathG * vec3(1.5, 0.38, 0.52) * 0.8);
+    vec3 c = mix(bent * body, world(uRot * reflect(ld, nN)), 0.06 + 0.9 * fres);
+    vec3 cN = tint(sN); vec3 cX = tint(sX);
+    float breath = (sN > 1.5 && sN < 2.5) ? 0.6 + 0.4 * sin(uTime * 1.8 + iN) : 1.0;
+    c += cN * (0.012 + 0.10 * fres) * breath * uEnergy;                 // a lit face glows from within
+    c += cX * 0.03 * body.g * uEnergy;                                  // the far side, seen through the body
+    float edge = exp(-eN * 90.0) + 0.35 * exp(-eX * 60.0) * body.g;      // edges burn
+    c += mix(vec3(0.16, 0.55, 0.48), cN, step(0.5, sN)) * edge * (0.35 + 0.45 * uEnergy);
+    vec3 mid = p + refract(ld, nN, 1.0 / 1.45) * pathG * 0.5;           // the lattice of light inside
+    c += CYAN * pow(noise(mid * 3.2 + vec3(0.0, uTime * 0.12, uTime * 0.05)), 3.0) * 0.05 * uEnergy;
+    c += vec3(0.5, 0.9, 0.85) * (1.0 - step(0.5, abs(iN - uHot))) * 0.07;         // the face under the pointer
+    col = c;
+  }
+  col *= 1.0 - 0.5 * pow(length(uv * vec2(0.75, 1.0)), 2.2);
+  col = 1.0 - exp(-col * 2.4);
+  col = pow(col, vec3(0.4545)); col = mix(col, col * col * (3.0 - 2.0 * col), 0.65) + (hash(gl_FragCoord.xy + uTime) - 0.5) * 0.014;
+  gl_FragColor = vec4(col, 1.0);
+}`;
+
+const mul = (m, v) => [m[0] * v[0] + m[3] * v[1] + m[6] * v[2], m[1] * v[0] + m[4] * v[1] + m[7] * v[2], m[2] * v[0] + m[5] * v[1] + m[8] * v[2]];
+// rot(yaw, pitch) → the turn of the crystal as a column-major 3×3, and its inverse (its transpose)
+function rot(yaw, pitch) {
+  const cy = Math.cos(yaw), sy = Math.sin(yaw), cx = Math.cos(pitch), sx = Math.sin(pitch);
+  const m = [cy, sx * sy, -cx * sy, 0, cx, sx, sy, -sx * cy, cx * cy];
+  return { m, inv: [m[0], m[3], m[6], m[1], m[4], m[7], m[2], m[5], m[8]] };
+}
+// faceAt(u, v, aspect, turn, centre, cut) → the face (0…31) a ray through that point of the screen enters by, or -1.
+// u, v run 0…1 from the top left. The same sum the shader does, so the page and the picture agree on which face it is.
+function faceAt(u, v, aspect, turn, centre, cut) {
+  const x = (u - 0.5) * aspect * FOV, y = (0.5 - v) * FOV, l = Math.hypot(x, y, 1);
+  const rd = mul(turn.inv, [x / l, y / l, -1 / l]), ro = mul(turn.inv, [-centre[0], -centre[1], CAMERA - centre[2]]);
+  let tN = -1e9, tF = 1e9, face = -1;
+  for (let i = 0; i < 16; i++) {
+    const n = NORMALS[i], r = i < 10 ? R_ICOSA : cut;
+    let dn = rd[0] * n[0] + rd[1] * n[1] + rd[2] * n[2]; if (Math.abs(dn) < 1e-5) dn = 1e-5;
+    const po = ro[0] * n[0] + ro[1] * n[1] + ro[2] * n[2], tp = (r - po) / dn, tm = (-r - po) / dn;
+    const ta = dn < 0 ? tp : tm, tb = dn < 0 ? tm : tp;
+    if (ta > tN) { tN = ta; face = dn < 0 ? i : i + 16; }
+    if (tb < tF) tF = tb;
+  }
+  return tN < tF && tN > 0 ? face : -1;
+}
+
+function mount(canvas, options) {
+  const opt = options || {};
+  let gl = null;
+  try { gl = canvas && canvas.getContext ? canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'high-performance' }) : null; } catch { gl = null; }
+  if (!gl) return null;
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null; };
+  const vs = sh(gl.VERTEX_SHADER, VERT), fs = sh(gl.FRAGMENT_SHADER, FRAG);
+  if (!vs || !fs) return null;
+  const prog = gl.createProgram(); gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+  gl.useProgram(prog);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const a = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+  const U = (n) => gl.getUniformLocation(prog, n);
+  const u = { res: U('uRes'), time: U('uTime'), rot: U('uRot'), inv: U('uInv'), cen: U('uCen'), n: U('uN[0]'), r: U('uR[0]'), state: U('uState[0]'), energy: U('uEnergy'), hot: U('uHot') };
+  gl.uniform3fv(u.n, new Float32Array(NORMALS.flat()));
+  const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const S = { faces: new Float32Array(FACES), energy: opt.energy ?? 0.8, target: opt.energy ?? 0.8, centre: [0, 0, 0], yaw: 0.5, pitch: 0.18, vy: 0, vp: 0, drag: null, hot: -1, scale: 1, ms: 16, t: 0, last: 0, seen: true, raf: 0, dead: false, hover: null, pick: null, turn: rot(0.5, 0.18), cut: R_CUT };
+  const size = () => {
+    const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1, d = Math.min(1.5, globalThis.devicePixelRatio || 1) * S.scale;
+    const W = Math.max(2, Math.round(w * d)), H = Math.max(2, Math.round(h * d));
+    if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+    S.centre = typeof opt.centre === 'function' ? opt.centre(w, h) : [w > 820 ? 1.25 : 0, w > 820 ? 0 : 0.55, 0];
+  };
+  const draw = () => {
+    size();
+    S.turn = rot(S.yaw, S.pitch);
+    S.cut = R_CUT + 0.07 * Math.sin(S.t * 0.35);                        // the cut faces open and close: it breathes
+    const r = new Float32Array(16); for (let i = 0; i < 16; i++) r[i] = i < 10 ? R_ICOSA : S.cut;
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.uniform2f(u.res, canvas.width, canvas.height); gl.uniform1f(u.time, S.t); gl.uniformMatrix3fv(u.rot, false, new Float32Array(S.turn.m)); gl.uniformMatrix3fv(u.inv, false, new Float32Array(S.turn.inv));
+    gl.uniform3f(u.cen, S.centre[0], S.centre[1], S.centre[2]); gl.uniform1fv(u.r, r); gl.uniform1fv(u.state, S.faces); gl.uniform1f(u.energy, S.energy); gl.uniform1f(u.hot, S.hot);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
+  const frame = (now) => {
+    if (S.dead) return;
+    S.raf = requestAnimationFrame(frame);
+    if (!S.seen || (typeof document !== 'undefined' && document.hidden)) { S.last = now; return; }
+    const dt = Math.min(0.05, (now - (S.last || now)) / 1000); S.last = now;
+    S.ms += ((dt * 1000) - S.ms) * 0.08;
+    if (S.ms > 30 && S.scale > 0.45) S.scale *= 0.92; else if (S.ms < 14 && S.scale < 1) S.scale = Math.min(1, S.scale * 1.03);
+    if (!still) { S.t += dt; if (!S.drag) { S.yaw += dt * 0.16 + S.vy; S.pitch += (0.18 + 0.12 * Math.sin(S.t * 0.22) - S.pitch) * 0.02 + S.vp; S.vy *= 0.94; S.vp *= 0.94; } }
+    S.energy += (S.target - S.energy) * 0.04;
+    draw();
+  };
+  const where = (e) => { const b = canvas.getBoundingClientRect(); return [(e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height, b.width / b.height]; };
+  const face = (e) => { const [x, y, asp] = where(e); return faceAt(x, y, asp, S.turn, S.centre, S.cut); };
+  const down = (e) => { S.drag = { x: e.clientX, y: e.clientY, moved: 0 }; };
+  const move = (e) => {
+    if (S.drag) { const dx = e.clientX - S.drag.x, dy = e.clientY - S.drag.y; S.drag.x = e.clientX; S.drag.y = e.clientY; S.drag.moved += Math.abs(dx) + Math.abs(dy); S.yaw += dx * 0.006; S.pitch = Math.max(-1.2, Math.min(1.2, S.pitch + dy * 0.006)); S.vy = dx * 0.0006; S.vp = 0; if (still) draw(); return; }
+    const f = face(e); if (f !== S.hot) { S.hot = f; canvas.style.cursor = f >= 0 ? 'pointer' : 'grab'; if (S.hover) S.hover(f, e); if (still) draw(); }
+  };
+  const up = (e) => { const d = S.drag; S.drag = null; if (d && d.moved < 6 && S.pick) { const f = face(e); if (f >= 0) S.pick(f, e); } };
+  const leave = () => { S.drag = null; if (S.hot !== -1) { S.hot = -1; if (S.hover) S.hover(-1, null); if (still) draw(); } };
+  canvas.addEventListener('pointerdown', down); canvas.addEventListener('pointermove', move); canvas.addEventListener('pointerup', up); canvas.addEventListener('pointerleave', leave);
+  canvas.style.cursor = 'grab'; canvas.style.touchAction = 'pan-y';
+  let io = null;
+  if (typeof IntersectionObserver === 'function') { io = new IntersectionObserver((es) => { for (const e of es) S.seen = e.isIntersecting; }); io.observe(canvas); }
+  const onSize = () => { if (still) draw(); };
+  if (typeof addEventListener === 'function') addEventListener('resize', onSize);
+  draw();
+  S.raf = requestAnimationFrame(frame);
+  return {
+    FACES,
+    setFaces(states) { for (let i = 0; i < FACES; i++) S.faces[i] = Number(states && states[i]) || 0; if (still) draw(); },
+    setEnergy(x) { S.target = Math.max(0, Math.min(1.4, Number(x) || 0)); },
+    setCentre(fn) { opt.centre = fn; if (still) draw(); },
+    onHover(fn) { S.hover = fn; }, onPick(fn) { S.pick = fn; },
+    redraw: draw,
+    destroy() { S.dead = true; cancelAnimationFrame(S.raf); if (io) io.disconnect(); canvas.removeEventListener('pointerdown', down); canvas.removeEventListener('pointermove', move); canvas.removeEventListener('pointerup', up); canvas.removeEventListener('pointerleave', leave); if (typeof removeEventListener === 'function') removeEventListener('resize', onSize); },
+  };
+}
+return { FACES, STATE, NORMALS, rot, faceAt, mount };
+})();
+
+// vendor/house/house.js, inlined byte for byte (imports read the scopes above; export removed)
+const HOUSE = (() => {
+// house.js — the kit's motion: what makes a house page feel alive without saying anything untrue.
+//   reveal(root)          sections rise into place as they are reached
+//   light(root)           a soft light follows the pointer across cards
+//   count(el, text)       a receipt's number runs up to its value when first seen; the value written is exactly `text`
+//   bindScroll(crystal)   the crystal's light answers the scroll: brightest at the top, quieter as the page is read
+// Each is safe to call with nothing to act on, and does nothing where motion is not wanted.
+const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function reveal(root) {
+  const els = root && root.querySelectorAll ? [...root.querySelectorAll('.reveal')] : [];
+  if (typeof IntersectionObserver !== 'function' || still()) return;                 // nothing is hidden, so nothing needs showing
+  if (root.documentElement && root.documentElement.classList) root.documentElement.classList.add('js');   // only now may .reveal start hidden
+  const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }, { threshold: 0.14 });
+  for (const el of els) io.observe(el);
+}
+
+function light(root) {
+  if (!root || !root.addEventListener || still()) return;
+  root.addEventListener('pointermove', (e) => {
+    const card = e.target && e.target.closest ? e.target.closest('.act') : null;
+    if (!card) return;
+    const b = card.getBoundingClientRect();
+    card.style.setProperty('--mx', `${e.clientX - b.left}px`); card.style.setProperty('--my', `${e.clientY - b.top}px`);
+  });
+}
+
+// count(el, text): text is the final, true text of the number (for example "31.6%"). Only its digits move, and only
+// on the way in: when it stops, the element holds exactly `text`.
+function count(el, text) {
+  const final = String(text), m = final.match(/^(\D*)(\d+(?:\.\d+)?)(.*)$/);
+  if (!el || !m || still() || typeof requestAnimationFrame !== 'function' || typeof IntersectionObserver !== 'function') { if (el) el.textContent = final; return; }
+  const to = Number(m[2]), places = (m[2].split('.')[1] || '').length;
+  el.textContent = final;
+  const io = new IntersectionObserver((es) => {
+    if (!es.some((e) => e.isIntersecting)) return;
+    io.disconnect();
+    const t0 = performance.now(), run = (now) => { const k = Math.min(1, (now - t0) / 900), ease = 1 - (1 - k) ** 3; el.textContent = k < 1 ? `${m[1]}${(to * ease).toFixed(places)}${m[3]}` : final; if (k < 1) requestAnimationFrame(run); };
+    requestAnimationFrame(run);
+  }, { threshold: 0.4 });
+  io.observe(el);
+}
+
+function bindScroll(crystal, base) {
+  if (!crystal || typeof addEventListener !== 'function') return;
+  const top = base ?? 1, set = () => crystal.setEnergy(top * Math.max(0.35, 1 - (globalThis.scrollY || 0) / ((globalThis.innerHeight || 800) * 1.2)));
+  addEventListener('scroll', set, { passive: true }); set();
+}
+return { reveal, light, count, bindScroll };
+})();
+
+// kernel.mjs, inlined byte for byte (imports read the scopes above; export removed)
+const KERNEL = (() => {
+// kernel.mjs — Femto Swarm Across Sessions. Pure and total: nothing here reads a file, the clock or the network, and
+// nothing throws.
+//
+// A swarm of small models is run once a day. Each member writes its take on the day's build idea. A day later the
+// session that wrote yesterday's takes is gone, and today's members cannot know what yesterday's said. This kernel is
+// the memory between them: an append-only journal, one record per take, each record chained to the one before it, and
+// a reader that finds the ideas answered on more than one day and says whether the answers agree.
+//
+//   ideaKey(idea)               → the idea's identity: its words, lower-cased, without filler, sorted, joined by a space
+//   append(journal, entry)      → { ok, journal, record } | { ok:false, why }   a new journal; the old one is never changed
+//   verify(journal)             → { ok, n } | { ok:false, at, why }   every record is whole and chained to the one before
+//   toJsonl(journal) / fromJsonl(text)     the journal as lines of JSON, and back (a broken chain is refused)
+//   byDay(journal)              → [{ day, n, agents }]
+//   overlap(a, b)               → { score, shared }   how much two takes say the same words (0 to 1)
+//   crossDay(journal)           → the ideas answered on two or more different days, each with its pairs and a verdict
+//   summary(journal)            → { records, days, agents, ideas, crossDay }
+// A member is named by a label only (a femto agent, "A", "B"): the kernel never needs to know what it is.
+const MAX_IDEA = 300;
+const MAX_TAKE = 2000;
+const MAX_AGENT = 40;
+const MAX_RECORDS = 5000;
+const MAX_GROUP = 60;
+const CONVERGED = 0.5;
+const PARTIAL = 0.2;
+const ZERO = '0000000000000000';
+const STOP = new Set(['the', 'a', 'an', 'of', 'for', 'to', 'and', 'in', 'on', 'with', 'that', 'is', 'it', 'by', 'or', 'as', 'at']);
+
+const isStr = (x) => typeof x === 'string';
+const isObj = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
+// a record the readers can use: a real day, a non-empty key, and every field the readout names
+const usable = (r) => isObj(r) && isDay(r.day) && isStr(r.key) && r.key !== '' && isStr(r.take) && isStr(r.agent) && isStr(r.idea) && Number.isInteger(r.seq);
+
+const words = (text) => (isStr(text) ? (text.toLowerCase().match(/[\p{L}\p{N}]+/gu) || []) : []).filter((w) => !STOP.has(w));
+const ideaKey = (idea) => [...new Set(words(idea))].sort().join(' ');
+
+function isDay(s) {
+  if (!isStr(s) || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const [y, m, d] = s.split('-').map(Number), t = new Date(Date.UTC(y, m - 1, d));
+  return t.getUTCFullYear() === y && t.getUTCMonth() === m - 1 && t.getUTCDate() === d;
+}
+
+// a checksum against accident, not a signature: two 32-bit FNV-1a passes with different seeds, as 16 hex digits
+function hash(text) {
+  const s = isStr(text) ? text : '';
+  let a = 0x811c9dc5, b = (0x01000193 ^ 0x9e3779b9) >>> 0;
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    a = Math.imul(a ^ c, 0x01000193) >>> 0;
+    b = Math.imul(b ^ (c + i), 0x85ebca6b) >>> 0;
+  }
+  return a.toString(16).padStart(8, '0') + b.toString(16).padStart(8, '0');
+}
+
+const link = (prev, seq, day, agent, idea, take) => hash([prev, seq, day, agent, idea, take].join('\u001f'));
+
+function append(journal, entry) {
+  if (!Array.isArray(journal)) return { ok: false, why: 'the journal must be a list' };
+  if (journal.length >= MAX_RECORDS) return { ok: false, why: 'the journal is full' };
+  if (!isObj(entry)) return { ok: false, why: 'the entry must be an object' };
+  const { day } = entry, agent = isStr(entry.agent) ? entry.agent.trim() : '', idea = isStr(entry.idea) ? entry.idea.trim() : '', take = isStr(entry.take) ? entry.take.trim() : '';
+  if (!isDay(day)) return { ok: false, why: 'the day must be a real date as YYYY-MM-DD' };
+  if (agent === '' || agent.length > MAX_AGENT) return { ok: false, why: `the agent needs a label of 1 to ${MAX_AGENT} characters` };
+  const key = ideaKey(idea);
+  if (idea === '' || idea.length > MAX_IDEA || key === '') return { ok: false, why: `the idea needs 1 to ${MAX_IDEA} characters and a real word` };
+  if (take === '' || take.length > MAX_TAKE) return { ok: false, why: `the take needs 1 to ${MAX_TAKE} characters` };
+  if (journal.some((r) => isObj(r) && r.day === day && r.agent === agent && r.key === key)) return { ok: false, why: 'this agent has already written on this idea on this day' };
+  const last = journal.length ? journal[journal.length - 1] : null, prev = isObj(last) && isStr(last.h) ? last.h : ZERO, seq = journal.length + 1;
+  const record = { seq, day, agent, idea, take, key, prev, h: link(prev, seq, day, agent, idea, take) };
+  return { ok: true, journal: [...journal, record], record };
+}
+
+function verify(journal) {
+  if (!Array.isArray(journal)) return { ok: false, at: 0, why: 'the journal must be a list' };
+  let prev = ZERO;
+  for (let i = 0; i < journal.length; i++) {
+    const r = journal[i], at = i + 1;
+    if (!isObj(r) || r.seq !== at || !isDay(r.day) || !isStr(r.agent) || !isStr(r.idea) || !isStr(r.take) || !isStr(r.key) || !isStr(r.prev) || !isStr(r.h)) return { ok: false, at, why: 'the record is not whole' };
+    if (r.key !== ideaKey(r.idea)) return { ok: false, at, why: 'the record\'s idea key is not its idea\'s' };
+    if (r.prev !== prev) return { ok: false, at, why: 'the record is not chained to the one before' };
+    if (r.h !== link(r.prev, r.seq, r.day, r.agent, r.idea, r.take)) return { ok: false, at, why: 'the record has been changed' };
+    prev = r.h;
+  }
+  return { ok: true, n: journal.length };
+}
+
+const toJsonl = (journal) => (Array.isArray(journal) ? journal.map((r) => JSON.stringify(r)).join('\n') : '');
+
+function fromJsonl(text) {
+  if (!isStr(text)) return { ok: false, at: 0, why: 'the journal text must be text' };
+  const journal = [];
+  const lines = text.split(/\r?\n/).filter((l) => l.trim() !== '');
+  if (lines.length > MAX_RECORDS) return { ok: false, at: 0, why: 'the journal is too long' };
+  for (let i = 0; i < lines.length; i++) {
+    let r;
+    try { r = JSON.parse(lines[i]); } catch { return { ok: false, at: i + 1, why: 'the line is not JSON' }; }
+    if (!isObj(r)) return { ok: false, at: i + 1, why: 'the line is not a record' };
+    journal.push(r);
+  }
+  const v = verify(journal);
+  return v.ok ? { ok: true, journal } : v;
+}
+
+function byDay(journal) {
+  if (!Array.isArray(journal)) return [];
+  const days = new Map();
+  for (const r of journal) {
+    if (!usable(r)) continue;
+    const d = days.get(r.day) || { day: r.day, n: 0, agents: new Set() };
+    d.n++; d.agents.add(r.agent); days.set(r.day, d);
+  }
+  return [...days.keys()].sort().map((day) => ({ day, n: days.get(day).n, agents: [...days.get(day).agents].sort() }));
+}
+
+function overlap(a, b) {
+  const x = new Set(words(a).filter((w) => w.length >= 3)), y = new Set(words(b).filter((w) => w.length >= 3));
+  const shared = [...x].filter((w) => y.has(w)).sort(), union = x.size + y.size - shared.length;
+  return { score: union === 0 ? 0 : Math.round((1000 * shared.length) / union) / 1000, shared };
+}
+
+const verdict = (score) => (typeof score !== 'number' ? 'diverged' : score >= CONVERGED ? 'converged' : score >= PARTIAL ? 'partial' : 'diverged');
+
+function crossDay(journal) {
+  if (!Array.isArray(journal)) return [];
+  const groups = new Map();
+  for (const r of journal) {
+    if (!usable(r)) continue;
+    const g = groups.get(r.key) || [];
+    g.push(r); groups.set(r.key, g);
+  }
+  const out = [];
+  for (const [key, all] of groups) {
+    const days = [...new Set(all.map((r) => r.day))].sort();
+    if (days.length < 2) continue;
+    const rs = all.slice(0, MAX_GROUP), pairs = [];
+    rs.forEach((x, i) => rs.slice(i + 1).filter((y) => y.day !== x.day).forEach((y) => {
+      const o = overlap(x.take, y.take);
+      pairs.push({ a: x.seq, b: y.seq, dayA: x.day, dayB: y.day, agentA: x.agent, agentB: y.agent, score: o.score, shared: o.shared });
+    }));
+    pairs.sort((p, q) => q.score - p.score);       // a stable sort: pairs of equal score stay in the order the journal wrote them
+    const best = pairs.length ? pairs[0].score : 0;
+    out.push({ key, idea: all[0].idea, days, agents: [...new Set(all.map((r) => r.agent))].sort(), records: all.length, truncated: all.length > MAX_GROUP, pairs, best, verdict: verdict(best) });
+  }
+  return out.sort((p, q) => q.days.length - p.days.length || q.best - p.best);   // stable: equal cases stay in the order their idea first appeared
+}
+
+function summary(journal) {
+  if (!Array.isArray(journal)) return { records: 0, days: 0, agents: 0, ideas: 0, crossDay: 0 };
+  const ok = journal.filter(usable);
+  return {
+    records: ok.length, days: new Set(ok.map((r) => r.day)).size, agents: new Set(ok.map((r) => r.agent)).size,
+    ideas: new Set(ok.map((r) => r.key)).size, crossDay: crossDay(ok).length,
+  };
+}
+return { MAX_IDEA, MAX_TAKE, MAX_AGENT, MAX_RECORDS, MAX_GROUP, CONVERGED, PARTIAL, ZERO, ideaKey, isDay, hash, append, verify, toJsonl, fromJsonl, byDay, overlap, verdict, crossDay, summary };
+})();
+
+// src/claims.mjs, inlined byte for byte (imports read the scopes above; export removed)
+const CLAIMS = (() => {
+// claims.mjs — this build's claims, each a verdict worked out from the recorded run and nothing else. A claim with
+// no run behind it is PENDING (pass: null): never passed, never failed, by default. The bars are written here BEFORE
+// the run, then sealed (node scripts/seal.mjs): the seal freezes this file and kernel.mjs.
+//
+//   CLAIMS                the claims, each with its bar in words and the field of a record that rules on it
+//   verdicts(run)         → [{ id, name, bar, pass, result }]
+//   receipts(run)         → the page's receipts: [{ was, now, label }], or [] while nothing is measured
+// A run is { planned, records: [{ seed, entries, cases, tried, caught, appendOnly, chainOk, tamperCaught, noFalseCase,
+// noMissedCase, repeat }] }, one record per seeded journal. scripts/run.mjs builds each journal from a fixed seed (it is
+// synthetic, and says so) and works every flag out WITHOUT the kernel's own reader: it groups by idea by brute force.
+// Pure and total.
+const get = (o, k) => { try { return o == null ? undefined : o[k]; } catch { return undefined; } };
+const count = (x) => Math.max(0, Number.isInteger(x) ? x : 0);   // a whole number of at least zero, else zero
+
+const flag = (key, noun) => (run) => {
+  const n = run.records.filter((r) => get(r, key) === true).length;
+  return { pass: n === run.records.length, result: `${n} of ${run.records.length} journals ${noun}` };
+};
+
+const CLAIMS = [
+  { id: 'C1', name: 'The run is whole', bar: 'every journal the seal fixed has a record in the run',
+    test: (run) => ({ pass: run.records.length === run.planned, result: `${run.records.length} of ${run.planned} journals have a record` }) },
+  { id: 'C2', name: 'The journal is append-only', bar: 'in every journal, adding a record never changes any record already there', test: flag('appendOnly', 'only ever grew') },
+  { id: 'C3', name: 'The chain holds', bar: 'in every journal, the chain verifies after every append and after a round trip through text', test: flag('chainOk', 'verified at every step') },
+  { id: 'C4', name: 'Any single change is caught', bar: 'in every journal, changing any one record, in any field, is refused by the check', test: flag('tamperCaught', 'caught every change') },
+  { id: 'C5', name: 'No false case', bar: 'in every journal, every case reported is an idea answered on two or more different days, checked by brute force', test: flag('noFalseCase', 'reported no false case') },
+  { id: 'C6', name: 'No missed case', bar: 'in every journal, every idea answered on two or more different days is reported, checked by brute force', test: flag('noMissedCase', 'missed no case') },
+  { id: 'C7', name: 'Same journal, same readout', bar: 'in every journal, reading it twice gives the identical result', test: flag('repeat', 'read the same twice') },
+];
+
+const whole = (run) => Array.isArray(get(run, 'records')) && count(get(run, 'planned')) > 0;
+
+function verdicts(run) {
+  return CLAIMS.map((c) => {
+    const r = whole(run) ? c.test(run) : { pass: null, result: 'the run has not been made' };
+    return { id: c.id, name: c.name, bar: c.bar, pass: r.pass, result: r.result };
+  });
+}
+
+function receipts(run) {
+  if (!whole(run)) return [];
+  const sum = (k) => run.records.reduce((a, r) => a + count(get(r, k)), 0);
+  return [
+    { was: String(sum('entries')), now: String(sum('cases')), label: `takes written, then cross-day cases found, across ${run.records.length} seeded journals` },
+    { was: String(sum('tried')), now: String(sum('caught')), label: 'single-record changes tried, then changes caught' },
+    { was: String(run.records.length), now: String(run.records.filter((r) => ['appendOnly', 'chainOk', 'tamperCaught', 'noFalseCase', 'noMissedCase', 'repeat'].every((k) => get(r, k) === true)).length), label: 'journals checked, then journals that passed every check' },
+  ];
+}
+return { CLAIMS, verdicts, receipts };
+})();
+
+// the recorded run, embedded as a fallback for when the page is opened from disk and cannot fetch its own files
+const RUN_EMBED = {"published":{"v":"kar-femto-swarm-published/1","run":true},"run":{"v":"kar-femto-swarm-run/1","seal":"a55c2bd3474fd886413ca61948a9cbd7b99a6414028a50745a5cba5602c0b9d1","note":"five SYNTHETIC journals from fixed seeds; written by no agent","planned":5,"records":[{"seed":1,"entries":149,"cases":12,"tried":298,"caught":298,"appendOnly":true,"chainOk":true,"tamperCaught":true,"noFalseCase":true,"noMissedCase":true,"repeat":true},{"seed":2,"entries":169,"cases":12,"tried":338,"caught":338,"appendOnly":true,"chainOk":true,"tamperCaught":true,"noFalseCase":true,"noMissedCase":true,"repeat":true},{"seed":3,"entries":163,"cases":12,"tried":326,"caught":326,"appendOnly":true,"chainOk":true,"tamperCaught":true,"noFalseCase":true,"noMissedCase":true,"repeat":true},{"seed":4,"entries":157,"cases":12,"tried":314,"caught":314,"appendOnly":true,"chainOk":true,"tamperCaught":true,"noFalseCase":true,"noMissedCase":true,"repeat":true},{"seed":5,"entries":151,"cases":12,"tried":302,"caught":302,"appendOnly":true,"chainOk":true,"tamperCaught":true,"noFalseCase":true,"noMissedCase":true,"repeat":true}]}};
+
+// app.js — the page. The kernels above it are this build's gated code, inlined byte for byte; the house kit draws.
+// Every number in the receipts is worked out here from data/run.json by src/claims.mjs. With no run, it says "sealing now".
+// The journal lives in memory in this tab only: it is worked out by KERNEL (kernel.mjs) and sent nowhere.
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const getJSON = async (p) => { try { const r = await fetch(p); return r.ok ? await r.json() : null; } catch { return null; } };
+const SEALING = '<span class="tag gd">sealing now</span>';
+const S = { run: null, verdicts: [], crystal: null, journal: [], broken: null };
+
+// the example: typed by hand to show the shape; no agent wrote it
+const EXAMPLE = [
+  ['2026-12-01', 'femto agent A', 'A rota tool for the village hall', 'Build a rota tool with a weekly grid and a print view.'],
+  ['2026-12-01', 'femto agent B', 'An invoice reminder bot', 'Send a polite reminder three days before the due date.'],
+  ['2026-12-01', 'minted model A', 'A pantry stock checker', 'A shelf list with a low-stock alert and a photo per item.'],
+  ['2026-12-02', 'femto agent C', 'Village hall rota tool', 'A weekly rota grid, printable, working offline.'],
+  ['2026-12-02', 'minted model B', 'Invoice reminder bot!', 'Count days late and send a firm second reminder.'],
+  ['2026-12-03', 'femto agent B', 'Rota tool: the village hall', 'Weekly rota grid with a print view, kept offline.'],
+  ['2026-12-03', 'minted model A', 'A seed swap map', 'A small map of local seed swaps with a share link.'],
+];
+function exampleJournal() {
+  let j = [];
+  for (const [day, agent, idea, take] of EXAMPLE) { const r = KERNEL.append(j, { day, agent, idea, take }); if (r.ok) j = r.journal; }
+  return j;
+}
+
+function render() {
+  S.verdicts = CLAIMS.verdicts(S.run);
+  const rc = CLAIMS.receipts(S.run);
+  $('receipts').innerHTML = rc.length ? rc.map((r) => `<div class="stat reveal"><div class="n"><span class="was">${esc(r.was)}</span><span class="arrow">→</span><span class="now">${esc(r.now)}</span></div><div class="lab">${esc(r.label)}</div><a class="src" href="data/run.json">receipt: the recorded run ↗</a></div>`).join('') : `<div class="stat reveal"><div class="n"><span class="wait">—</span></div><div class="lab">The first sealed run. ${SEALING}</div></div>`;
+  $('claimStack').innerHTML = S.verdicts.map((v) => `<div class="srow ${v.pass === false ? 'red' : v.pass === null ? 'gold' : ''}"><div class="d">${v.id}</div><div class="nm"><b>${esc(v.name)}</b><span>${esc(v.result)}</span>${v.pass === true ? '<span class="tag cy">pass</span>' : v.pass === false ? '<span class="tag rd">fail · kept</span>' : SEALING}</div></div>`).join('');
+  const n = (p) => S.verdicts.filter((v) => v.pass === p).length;
+  $('facet').innerHTML = S.run ? `${n(true)} claims passed · ${n(false)} failed and kept · point at a face` : 'Sealing now · the gold faces are its claims';
+  if (S.crystal) S.crystal.setFaces(Array.from({ length: 32 }, (_, i) => (S.verdicts[i] ? (S.verdicts[i].pass === true ? 1 : S.verdicts[i].pass === false ? 3 : 2) : 0)));
+}
+function rejudge() {
+  const again = CLAIMS.verdicts(S.run);
+  $('rejudgeOut').innerHTML = S.run ? `<span class="pass">Judged again here.</span> ${again.map((v) => `${v.id} ${v.pass === true ? 'pass' : v.pass === false ? 'FAIL' : 'pending'}`).join(', ')}` : 'There is no recorded run yet: every claim is pending.';
+}
+
+// the tool: the journal, checked, read and written back
+function show() {
+  const j = S.journal, v = KERNEL.verify(j), sum = KERNEL.summary(j);
+  S.broken = v.ok ? null : v.at;
+  $('status').textContent = j.length === 0 ? 'The journal is empty. Add a take, or load the example.' : `${sum.records} takes · ${sum.days} days · ${sum.agents} agents · ${sum.ideas} ideas · ${sum.crossDay} answered on different days`;
+  $('chain').innerHTML = j.length === 0 ? '' : v.ok ? `<span class="pass">Chain verified: all ${v.n} records match the record before them.</span>` : `<span class="fail">Chain broken at record ${v.at}: ${esc(v.why)}. Treat everything after it as untrusted.</span>`;
+  const days = KERNEL.byDay(j);
+  $('journal').innerHTML = days.length ? days.map((d) => `<div class="day">${esc(d.day)} · ${d.n} ${d.n === 1 ? 'take' : 'takes'}</div>` + j.filter((r) => r && r.day === d.day).map((r) => `<div class="rec${r.seq === S.broken ? ' bad' : ''}"><b>#${esc(r.seq)} ${esc(r.agent)}</b> <span class="idea">${esc(r.idea)}</span><br>${esc(r.take)} <span class="h">· ${esc(String(r.h).slice(0, 8))}</span></div>`).join('')).join('') : '<p class="empty">Nothing here yet.</p>';
+  const cases = KERNEL.crossDay(j);
+  $('cases').innerHTML = cases.length ? cases.map((c) => {
+    const p = c.pairs[0];
+    return `<div class="case"><div class="t">${esc(c.idea)}<span class="v ${esc(c.verdict)}">${esc(c.verdict)}</span></div><div class="m">${c.days.length} days (${c.days.map(esc).join(', ')}) · ${c.records} takes · ${c.agents.map(esc).join(', ')}</div>${p ? `<div class="m">closest pair: #${p.a} (${esc(p.dayA)}) and #${p.b} (${esc(p.dayB)}), overlap ${p.score}${p.shared.length ? ` on: ${p.shared.map(esc).join(', ')}` : ''}</div>` : ''}</div>`;
+  }).join('') : '<p class="empty">No idea has been answered on two different days yet. Add a take with the same idea on another day.</p>';
+}
+function add() {
+  const v = KERNEL.verify(S.journal);
+  if (!v.ok) { $('status').textContent = `The journal is broken at record ${v.at}, so nothing can be added to it. Load the example to repair, or start an empty journal.`; return; }
+  const r = KERNEL.append(S.journal, { day: $('fDay').value, agent: $('fAgent').value, idea: $('fIdea').value, take: $('fTake').value });
+  if (!r.ok) { $('status').textContent = `Not added: ${r.why}.`; return; }
+  S.journal = r.journal; show();
+  $('status').textContent = 'Added as record ' + r.record.seq + '. ' + $('status').textContent;
+}
+function loadExample() { S.journal = exampleJournal(); show(); }
+function clearAll() { S.journal = []; show(); $('fIdea').focus(); }
+function tamper() {
+  if (S.journal.length < 2) { $('status').textContent = 'Load the example first: there is nothing to break.'; return; }
+  const i = Math.floor(S.journal.length / 2);
+  S.journal = S.journal.map((r, k) => (k === i ? { ...r, take: r.take + ' (edited)' } : r));
+  show();
+}
+async function copyJournal() {
+  const text = KERNEL.toJsonl(S.journal);
+  if (text === '') { $('status').textContent = 'The journal is empty: nothing to copy.'; return; }
+  try { await navigator.clipboard.writeText(text); $('status').textContent = `Copied ${S.journal.length} records, one per line.`; }
+  catch { $('paste').value = text; $('status').textContent = 'This browser would not let the page copy, so the journal is in the paste box below: select it and copy by hand.'; }
+}
+function loadPasted() {
+  const r = KERNEL.fromJsonl($('paste').value);
+  if (!r.ok) { $('status').textContent = `Not read: ${r.why}${r.at ? ` (record ${r.at})` : ''}.`; return; }
+  S.journal = r.journal; show();
+}
+
+// how it works: the kernel is run on three takes and each step is written down
+function trace() {
+  let j = [];
+  const rows = [['2026-12-01', 'A', 'A rota tool for the hall', 'weekly grid, print view'], ['2026-12-02', 'B', 'hall rota tool', 'weekly grid and a print view'], ['2026-12-02', 'C', 'Invoice bot', 'remind late payers']];
+  for (const [day, agent, idea, take] of rows) { const r = KERNEL.append(j, { day, agent, idea, take }); if (r.ok) j = r.journal; }
+  const c = KERNEL.crossDay(j)[0];
+  $('trace').innerHTML = `<table><tr><th>Step</th><th>What the kernel did with three takes</th></tr>
+<tr><td>1 Append</td><td>${j.map((r) => `#${r.seq} <code>${esc(r.h.slice(0, 8))}</code> (after <code>${esc(r.prev.slice(0, 8))}</code>)`).join(' → ')}</td></tr>
+<tr><td>2 Key</td><td>${j.map((r) => `“${esc(r.idea)}” → <code>${esc(r.key)}</code>`).join('<br>')}</td></tr>
+<tr><td>3 Group</td><td>${c ? `<code>${esc(c.key)}</code> was answered on ${c.days.length} days (${c.days.map(esc).join(', ')}): a case. “Invoice bot” was answered once: not a case.` : 'no case'}</td></tr>
+<tr><td>4 Compare</td><td>${c && c.pairs[0] ? `#${c.pairs[0].a} and #${c.pairs[0].b}: overlap ${c.pairs[0].score} on ${c.pairs[0].shared.map(esc).join(', ')} → <b>${esc(c.verdict)}</b>` : 'nothing to compare'}</td></tr></table>`;
+}
+
+const ready = (async () => {
+  const embedded = typeof RUN_EMBED === 'undefined' ? null : RUN_EMBED;   // used only when the page cannot fetch its own files (opened from disk)
+  const published = (await getJSON('data/published.json')) || (embedded && embedded.published);
+  S.run = published && published.run ? (await getJSON('data/run.json')) || (embedded && embedded.run) || null : null;   // asked for only when it is on file
+  render();
+  $('rejudge').addEventListener('click', rejudge);
+  $('add').addEventListener('click', add);
+  $('example').addEventListener('click', loadExample);
+  $('tamper').addEventListener('click', tamper);
+  $('copy').addEventListener('click', copyJournal);
+  $('clear').addEventListener('click', clearAll);
+  $('load').addEventListener('click', loadPasted);
+  loadExample(); trace();
+  S.crystal = CRYSTAL.mount($('crystal'), { energy: 0.9 });
+  if (S.crystal) { render(); S.crystal.onHover((i) => { const v = S.verdicts[i]; if (v) $('facet').innerHTML = `<b>${v.id} ${esc(v.name)}</b> · ${v.pass === true ? 'pass' : v.pass === false ? 'FAIL, kept' : 'sealing now'} · ${esc(v.result)}`; }); HOUSE.bindScroll(S.crystal, 0.9); }
+  HOUSE.reveal(document); HOUSE.light(document);
+  if (typeof navigator !== 'undefined' && navigator.serviceWorker && typeof location !== 'undefined' && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+window.__build = { ready, S, render, rejudge, loadExample, add };
+</script>
+</body>
+</html>

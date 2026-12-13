@@ -1,0 +1,73 @@
+{
+ "v": "kar-femto-swarm-run/1",
+ "seal": "a55c2bd3474fd886413ca61948a9cbd7b99a6414028a50745a5cba5602c0b9d1",
+ "note": "five SYNTHETIC journals from fixed seeds; written by no agent",
+ "planned": 5,
+ "records": [
+  {
+   "seed": 1,
+   "entries": 149,
+   "cases": 12,
+   "tried": 298,
+   "caught": 298,
+   "appendOnly": true,
+   "chainOk": true,
+   "tamperCaught": true,
+   "noFalseCase": true,
+   "noMissedCase": true,
+   "repeat": true
+  },
+  {
+   "seed": 2,
+   "entries": 169,
+   "cases": 12,
+   "tried": 338,
+   "caught": 338,
+   "appendOnly": true,
+   "chainOk": true,
+   "tamperCaught": true,
+   "noFalseCase": true,
+   "noMissedCase": true,
+   "repeat": true
+  },
+  {
+   "seed": 3,
+   "entries": 163,
+   "cases": 12,
+   "tried": 326,
+   "caught": 326,
+   "appendOnly": true,
+   "chainOk": true,
+   "tamperCaught": true,
+   "noFalseCase": true,
+   "noMissedCase": true,
+   "repeat": true
+  },
+  {
+   "seed": 4,
+   "entries": 157,
+   "cases": 12,
+   "tried": 314,
+   "caught": 314,
+   "appendOnly": true,
+   "chainOk": true,
+   "tamperCaught": true,
+   "noFalseCase": true,
+   "noMissedCase": true,
+   "repeat": true
+  },
+  {
+   "seed": 5,
+   "entries": 151,
+   "cases": 12,
+   "tried": 302,
+   "caught": 302,
+   "appendOnly": true,
+   "chainOk": true,
+   "tamperCaught": true,
+   "noFalseCase": true,
+   "noMissedCase": true,
+   "repeat": true
+  }
+ ]
+}

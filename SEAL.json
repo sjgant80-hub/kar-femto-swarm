@@ -1,0 +1,9 @@
+{
+ "v": "kar-femto-swarm-seal/1",
+ "note": "every file that can change a result, frozen before the sealed run",
+ "files": {
+  "kernel.mjs": "9c836af6a4a57f968f1612052353f506f772e416b283817b5ea6f56ba57d594a",
+  "src/claims.mjs": "7d53eb7bce94735b77be5dc6e6db78476730a48d493013894931408cf474c4f2",
+  "CLAIMS.md": "7db96e864492421a28cf28ad2a16b835dee385cad79321b6ef2693ade400f7d4"
+ }
+}
