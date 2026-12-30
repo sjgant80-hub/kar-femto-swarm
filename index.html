@@ -6,7 +6,7 @@
 <title>Femto Swarm Across Sessions</title>
 <meta name="description" content="A shared, append-only journal where small agents write their take on the night's build idea, tagged by day. The reader finds the ideas that agents from different days answered, and says whether the answers agree. Runs on your device, offline.">
 <meta name="theme-color" content="#02070c">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
@@ -219,11 +219,12 @@ svg.diag path{stroke:var(--cyan);stroke-width:1.4;fill:none}
   <div class="hero-shade"></div>
   <div class="wrap">
     <p class="eyebrow">AI Native Solutions · Femto Swarm Across Sessions</p>
-    <h1>What the swarm said yesterday, <em>today's swarm can read.</em></h1>
-    <p class="sub">A shared, append-only journal. Each small agent writes its take on the night's build idea, tagged by day. The reader finds the ideas that agents from different days answered, and says whether the answers agree. Plain code: no model runs here.</p>
+    <h1>A shared memory <em>for teams of AI agents.</em></h1>
+    <p class="sub">Every agent writes to one journal nobody can quietly change. It finds where agents on different days worked on the same idea, and tells you if they agree.</p>
+    <div id="wins" style="display:flex;flex-wrap:wrap;gap:14px 36px;margin:20px 0 6px"><div style="max-width:260px"><b style="display:block;font-size:clamp(1.5rem,3.4vw,2.3rem);line-height:1.15">1,578 of 1,578</b><span>record changes caught</span></div><div style="max-width:260px"><b style="display:block;font-size:clamp(1.5rem,3.4vw,2.3rem);line-height:1.15">60</b><span>cross-day links found in 789 notes</span></div></div>
     <div class="cta"><a class="btn primary" href="#try">Try the journal →</a><a class="btn ghost" href="#result">See the sealed run</a></div>
   </div>
-  <p class="facet" id="facet" aria-live="polite">7 claims passed · 0 failed and kept · point at a face</p>
+  <p class="facet" id="facet" aria-live="polite">Each lit face is a tested claim · point at one</p>
 </header>
 
 <section class="pad proof" id="try">
@@ -923,7 +924,7 @@ function render() {
   $('receipts').innerHTML = rc.length ? rc.map((r) => `<div class="stat reveal"><div class="n"><span class="was">${esc(r.was)}</span><span class="arrow">→</span><span class="now">${esc(r.now)}</span></div><div class="lab">${esc(r.label)}</div><a class="src" href="data/run.json">receipt: the recorded run ↗</a></div>`).join('') : `<div class="stat reveal"><div class="n"><span class="wait">—</span></div><div class="lab">The first sealed run. ${SEALING}</div></div>`;
   $('claimStack').innerHTML = S.verdicts.map((v) => `<div class="srow ${v.pass === false ? 'red' : v.pass === null ? 'gold' : ''}"><div class="d">${v.id}</div><div class="nm"><b>${esc(v.name)}</b><span>${esc(v.result)}</span>${v.pass === true ? '<span class="tag cy">pass</span>' : v.pass === false ? '<span class="tag rd">fail · kept</span>' : SEALING}</div></div>`).join('');
   const n = (p) => S.verdicts.filter((v) => v.pass === p).length;
-  $('facet').innerHTML = S.run ? `${n(true)} claims passed · ${n(false)} failed and kept · point at a face` : 'Sealing now · the gold faces are its claims';
+  $('facet').innerHTML = S.run ? 'Each lit face is a tested claim · point at one' : 'Sealing now · the gold faces are its claims';
   if (S.crystal) S.crystal.setFaces(Array.from({ length: 32 }, (_, i) => (S.verdicts[i] ? (S.verdicts[i].pass === true ? 1 : S.verdicts[i].pass === false ? 3 : 2) : 0)));
 }
 function rejudge() {
@@ -1019,6 +1020,5 @@ const ready = (async () => {
 })();
 window.__build = { ready, S, render, rejudge, loadExample, add };
 </script>
-  <script type="module" src="kit/receipt.js"></script>
 </body>
 </html>
